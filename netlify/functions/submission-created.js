@@ -116,7 +116,7 @@ function who(d, f) {
   let phone = d[f.phone || "phone"] || "", mail = d[f.email || "email"] || "";
   if (isMail(phone) && !mail) { mail = phone; phone = ""; }
   if (digits(phone).length < 7) { if (!mail && isMail(phone)) mail = phone; phone = digits(phone).length >= 7 ? phone : ""; }
-  return { name, phone, mail: isMail(mail) ? mail.trim() : "", head: d[f.headline] || "", place: d[f.place] || "" };
+  return { name, phone, mail: isMail(mail) ? mail.trim() : "", head: String(d[f.headline] || "").trim(), place: String(d[f.place] || "").trim() };
 }
 
 function fileLinks(v) {
