@@ -1,3 +1,4 @@
 User-agent: *
 Disallow: /leads.html
 Allow: /
+Sitemap: https://powersmartelectric.netlify.app/sitemap.xml
