@@ -225,7 +225,7 @@ exports.handler = async event => {
     const f = formCfg(d), w = who(d, f);
     const base = (process.env.SITE_URL || process.env.URL || "").replace(/\/$/, "");
     const when = new Date(payload.created_at || Date.now()).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" }) + " PT";
-    const t = nodemailer.createTransport({ service: "gmail", auth: { user: SMTP_USER, pass: SMTP_PASS } });
+    const t = nodemailer.createTransport({ service: "gmail", auth: { user: String(SMTP_USER).trim(), pass: String(SMTP_PASS).replace(/\s+/g, "") } });
     const subj = [f.title + ":", w.name || "New request", w.head ? "(" + w.head + ")" : ""].join(" ").trim();
     await t.sendMail({
       from: `"${SITE.short} website" <${SMTP_USER}>`, to: NOTIFY_TO,
