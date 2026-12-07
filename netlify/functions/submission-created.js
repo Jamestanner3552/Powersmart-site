@@ -194,7 +194,7 @@ async function saveLead(event, d, f, w, payload) {
     const store = getStore("leads");
     const id = String(payload.id || Date.now());
     const fields = {};
-    Object.keys(d).filter(k => !SKIP.has(k) && typeof d[k] !== "object").forEach(k => { fields[(f.labels && f.labels[k]) || SITE.labels[k] || human(k)] = d[k]; });
+    Object.keys(d).filter(k => !SKIP.has(k) && typeof d[k] !== "object" && d[k] !== "").forEach(k => { fields[(f.labels && f.labels[k]) || SITE.labels[k] || human(k)] = d[k]; });
     await store.setJSON(id, { id, at: payload.created_at || new Date().toISOString(), kind: f.title, name: w.name || "", phone: d.phone || "", email: w.mail || "", fields, status: "new", note: "" });
   } catch (e) { console.error("lead save failed", e && e.message); }
 }
@@ -231,7 +231,7 @@ exports.handler = async event => {
       from: `"${SITE.short} website" <${SMTP_USER}>`, to: NOTIFY_TO,
       replyTo: w.mail ? `"${w.name || w.mail}" <${w.mail}>` : undefined,
       subject: subj,
-      text: subj + "\n\n" + Object.keys(d).filter(k => !SKIP.has(k) && typeof d[k] !== "object").map(k => `${(f.labels && f.labels[k]) || SITE.labels[k] || human(k)}: ${d[k]}`).join("\n"),
+      text: subj + "\n\n" + Object.keys(d).filter(k => !SKIP.has(k) && typeof d[k] !== "object" && d[k] !== "").map(k => `${(f.labels && f.labels[k]) || SITE.labels[k] || human(k)}: ${d[k]}`).join("\n"),
       html: ownerEmail(d, base, when)
     });
     if (w.mail && f.confirm) {
