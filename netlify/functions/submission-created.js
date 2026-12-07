@@ -183,7 +183,7 @@ function customerEmail(d, base) {
 <tr><td style="padding:18px 28px 0"><div style="font:700 13px Arial,sans-serif;color:${SITE.kicker};margin-bottom:14px">What happens next</div><table role="presentation" cellpadding="0" cellspacing="0">${steps}</table></td></tr>
 ${SITE.phone ? `<tr><td style="padding:0 28px 8px">${btn(tel(SITE.phone), "Call " + esc(SITE.phoneLabel || pretty(SITE.phone)), true)}</td></tr>` : ""}
 <tr><td style="padding:4px 28px 8px;font:14px/1.5 Arial,sans-serif;color:${SITE.body}">${esc(c.urgent)}</td></tr>
-<tr><td style="padding:14px 28px 30px"><div style="font:700 13px Arial,sans-serif;color:${SITE.soft};margin-bottom:2px">What you sent us</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${mine}</table></td></tr>`;
+${mine ? `<tr><td style="padding:14px 28px 30px"><div style="font:700 13px Arial,sans-serif;color:${SITE.soft};margin-bottom:2px">What you sent us</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${mine}</table></td></tr>` : ""}`;
   return shell(base, c.lead, inner);
 }
 
