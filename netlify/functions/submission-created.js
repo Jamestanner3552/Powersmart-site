@@ -11,6 +11,7 @@
 const nodemailer = require("nodemailer");
 
 const SITE = {
+  "leads": true,
   "outer": "#e6e8f2",
   "rule": "#e2e4ee",
   "soft": "#6a6e8e",
@@ -186,12 +187,39 @@ ${SITE.phone ? `<tr><td style="padding:0 28px 8px">${btn(tel(SITE.phone), "Call 
   return shell(base, c.lead, inner);
 }
 
+async function saveLead(event, d, f, w, payload) {
+  try {
+    const { connectLambda, getStore } = require("@netlify/blobs");
+    connectLambda(event);
+    const store = getStore("leads");
+    const id = String(payload.id || Date.now());
+    const fields = {};
+    Object.keys(d).filter(k => !SKIP.has(k) && typeof d[k] !== "object").forEach(k => { fields[(f.labels && f.labels[k]) || SITE.labels[k] || human(k)] = d[k]; });
+    await store.setJSON(id, { id, at: payload.created_at || new Date().toISOString(), kind: f.title, name: w.name || "", phone: d.phone || "", email: w.mail || "", fields, status: "new", note: "" });
+  } catch (e) { console.error("lead save failed", e && e.message); }
+}
+async function textOwner(d, f, w) {
+  try {
+    const { TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM, NOTIFY_SMS } = process.env;
+    if (!TWILIO_SID || !TWILIO_TOKEN || !TWILIO_FROM || !NOTIFY_SMS) return;
+    const body = [f.title, w.name || "New request", d.phone || w.mail || "", w.head || ""].filter(Boolean).join(" | ");
+    const auth = Buffer.from(TWILIO_SID + ":" + TWILIO_TOKEN).toString("base64");
+    for (const to of NOTIFY_SMS.split(",").map(x => x.trim()).filter(Boolean)) {
+      await fetch(`https://api.twilio.com/2010-04-01/Accounts/${TWILIO_SID}/Messages.json`, {
+        method: "POST", headers: { Authorization: "Basic " + auth, "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ To: to, From: TWILIO_FROM, Body: SITE.short + ": " + body }).toString()
+      });
+    }
+  } catch (e) { console.error("sms failed", e && e.message); }
+}
+
 exports.handler = async event => {
   try {
     const { payload } = JSON.parse(event.body || "{}");
     if (!payload || !payload.data) return { statusCode: 200, body: "no data" };
     const d = Object.assign({ "form-name": payload.form_name }, payload.data);
     if (d.company_url || d.company) return { statusCode: 200, body: "spam" };
+    if (SITE.leads) { const f0 = formCfg(d); await saveLead(event, d, f0, who(d, f0), payload); await textOwner(d, f0, who(d, f0)); }
     const { SMTP_USER, SMTP_PASS, NOTIFY_TO } = process.env;
     if (!SMTP_USER || !SMTP_PASS || !NOTIFY_TO) return { statusCode: 200, body: "email not configured" };
     const f = formCfg(d), w = who(d, f);
